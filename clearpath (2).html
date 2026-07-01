@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearpath — Finance Command Center</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f6f5f0;
+    --bg2: #ffffff;
+    --bg3: #eeece3;
+    --bg4: #e2ded0;
+    --border: #e4e0d3;
+    --border2: #d3cdb8;
+    --text: #232019;
+    --text2: #6e6a5c;
+    --text3: #a19c8a;
+    --accent: #4f7a5c;
+    --accent2: #395c42;
+    --accent-bg: #e3ede4;
+    --lime: #cfe562;
+    --lime-text: #4a5a1a;
+    --red: #c1503f;
+    --red-bg: #f9e8e4;
+    --amber: #c78a2e;
+    --amber-bg: #fbf0dd;
+    --blue: #3f6fa8;
+    --blue-bg: #e6eef7;
+    --radius: 16px;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+  .sidebar { width: 226px; min-height: 100vh; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; }
+  .logo { padding: 24px 20px 18px; border-bottom: 1px solid var(--border); }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .logo-mark i { color: var(--lime); font-size: 17px; }
+  .logo-text { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13.5px; color: var(--text2); transition: all 0.15s; }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent2); font-weight: 600; }
+  .nav-item i { font-size: 17px; width: 18px; text-align: center; }
+  .sidebar-foot { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); }
+
+  .main { margin-left: 226px; flex: 1; padding: 30px 36px 60px; max-width: 980px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.4px; }
+  .page-sub { font-size: 13.5px; color: var(--text2); margin-top: 4px; margin-bottom: 24px; }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text3); margin-bottom: 14px; }
+
+  input, select, textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; color: var(--text); font-family: var(--font-body); outline: none; transition: border-color 0.15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  label.field-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+
+  button.btn { padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font-body); transition: all 0.15s; }
+  button.btn:hover { background: var(--bg3); }
+  button.btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.btn-primary:hover { background: var(--accent2); }
+  button.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+
+  .bento { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .bento-accent { background: var(--accent); color: white; }
+  .bento-label { font-size: 11.5px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  .bento-accent .bento-label { color: rgba(255,255,255,0.7); }
+  .bento-num { font-family: var(--font-display); font-size: 30px; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px; }
+  .bento-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+  .bento-accent .bento-sub { color: rgba(255,255,255,0.75); }
+
+  .progress-bar { background: var(--bg4); border-radius: 20px; height: 8px; overflow: hidden; margin-top: 8px; position: relative; }
+  .progress-fill { height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+  .progress-target { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--text); opacity: 0.4; }
+
+  .badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-green { background: var(--accent-bg); color: var(--accent2); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+  .debt-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .debt-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .debt-name { font-size: 15px; font-weight: 600; }
+  .debt-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .debt-actions { display: flex; gap: 6px; }
+
+  table.simple { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.simple th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); padding: 8px 6px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  table.simple td { padding: 10px 6px; border-bottom: 1px solid var(--border); }
+  table.simple tr:last-child td { border-bottom: none; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13.5px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+  .priority-tag { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: white; font-size: 11px; font-weight: 700; margin-right: 8px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><i class="ti ti-leaf"></i></div>
+    <div class="logo-text">Clearpath</div>
+    <div class="logo-sub">Your finance command center</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-page="dashboard"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="nav-item" data-page="cards"><i class="ti ti-credit-card"></i> Credit cards</div>
+    <div class="nav-item" data-page="loans"><i class="ti ti-car"></i> Loans</div>
+    <div class="nav-item" data-page="income"><i class="ti ti-cash"></i> Income & budget</div>
+    <div class="nav-item" data-page="planner"><i class="ti ti-target-arrow"></i> Payoff planner</div>
+    <div class="nav-item" data-page="simulator"><i class="ti ti-sparkles"></i> AI payoff simulator</div>
+  </nav>
+  <div class="sidebar-foot">Brian's finances — private & local</div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-title">Your money, at a glance</div>
+    <div class="page-sub">Everything you owe, everything coming in, and where it's headed.</div>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="bento bento-accent">
+        <div class="bento-label">Total debt</div>
+        <div class="bento-num" id="stat-total-debt">$0</div>
+        <div class="bento-sub" id="stat-debt-count">0 accounts</div>
+      </div>
+      <div class="bento">
+        <div class="bento-label">Monthly payments</div>
+        <div class="bento-num" id="stat-monthly">$0</div>
+        <div class="bento-sub">Cards + loans</div>
+      </div>
+      <div class="bento">
+        <div class="bento-label">Blended utilization</div>
+        <div class="bento-num" id="stat-util">0%</div>
+        <div class="bento-sub">Target: 30%</div>
+      </div>
+      <div class="bento">
+        <div class="bento-label">Monthly income</div>
+        <div class="bento-num" id="stat-income">$0</div>
+        <div class="bento-sub">Base pay only</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Credit card utilization</div>
+      <div id="dash-cards"><div class="empty-state">No cards added yet.</div></div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:14px;">
+      <div class="bento" style="background:var(--red-bg); border-color:var(--red-bg);">
+        <div class="bento-label" style="color:var(--red);">Going to interest each month</div>
+        <div class="bento-num" id="stat-interest" style="color:var(--red); font-size:26px;">$0</div>
+        <div class="bento-sub" style="color:var(--red);" id="stat-interest-sub">Across all debt</div>
+      </div>
+      <div class="bento" style="background:var(--accent-bg); border-color:var(--accent-bg);">
+        <div class="bento-label" style="color:var(--accent2);">Projected debt-free date</div>
+        <div class="bento-num" id="stat-debtfree" style="color:var(--accent2); font-size:26px;">--</div>
+        <div class="bento-sub" style="color:var(--accent2);" id="stat-debtfree-sub">At current pace</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Savings goals</div>
+      <div id="dash-savings"><div class="empty-state">No savings goals yet — add one in Income & Budget.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Debt trend</div>
+      <div id="dash-trend"><div class="empty-state">Save a monthly snapshot to start tracking your trend.</div></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveSnapshot()">Save this month's snapshot</button>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Loans</div>
+        <div id="dash-loans"><div class="empty-state">No loans added yet.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">This month's plan</div>
+        <div id="dash-plan"><div class="empty-state">Set up your payoff plan.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDIT CARDS -->
+  <div class="page" id="page-cards">
+    <div class="page-title">Credit cards</div>
+    <div class="page-sub">Track balances, limits, and interest rates across every card.</div>
+
+    <div class="card">
+      <div class="card-title">Add a card</div>
+      <div class="grid4" style="margin-bottom:12px;">
+        <div><label class="field-label">Card name</label><input id="card-name" placeholder="Capital One"></div>
+        <div><label class="field-label">Balance</label><input id="card-balance" type="number" placeholder="4840"></div>
+        <div><label class="field-label">Limit ($0 = no limit)</label><input id="card-limit" type="number" placeholder="6000"></div>
+        <div><label class="field-label">APR %</label><input id="card-apr" type="number" step="0.01" placeholder="29.99"></div>
+      </div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div><label class="field-label">Monthly payment</label><input id="card-payment" type="number" placeholder="700"></div>
+        <div><label class="field-label">Recurring monthly charges</label><input id="card-recurring" type="number" placeholder="0"></div>
+      </div>
+      <div style="margin-bottom:12px; max-width:200px;">
+        <label class="field-label">Due date (day of month)</label>
+        <input id="card-duedate" type="number" min="1" max="31" placeholder="15">
+      </div>
+      <button class="btn btn-primary" onclick="addCard()">Add card</button>
+    </div>
+
+    <div id="cards-list"></div>
+  </div>
+
+  <!-- LOANS -->
+  <div class="page" id="page-loans">
+    <div class="page-title">Loans</div>
+    <div class="page-sub">Car loans, personal loans, or anything else with a fixed payment.</div>
+
+    <div class="card">
+      <div class="card-title">Add a loan</div>
+      <div class="grid4" style="margin-bottom:12px;">
+        <div><label class="field-label">Loan name</label><input id="loan-name" placeholder="Car payment"></div>
+        <div><label class="field-label">Balance</label><input id="loan-balance" type="number" placeholder="18000"></div>
+        <div><label class="field-label">APR %</label><input id="loan-apr" type="number" step="0.01" placeholder="6.5"></div>
+        <div><label class="field-label">Monthly payment</label><input id="loan-payment" type="number" placeholder="538"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addLoan()">Add loan</button>
+    </div>
+
+    <div id="loans-list"></div>
+  </div>
+
+  <!-- INCOME -->
+  <div class="page" id="page-income">
+    <div class="page-title">Income & budget</div>
+    <div class="page-sub">Track your paychecks and fixed monthly expenses.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Base income</div>
+        <label class="field-label">Per-paycheck base pay</label>
+        <input id="income-base" type="number" placeholder="1665.05" onchange="saveIncomeSettings()">
+        <label class="field-label" style="margin-top:12px;">Paychecks per month</label>
+        <input id="income-freq" type="number" value="2" onchange="saveIncomeSettings()">
+        <div class="divider"></div>
+        <div class="bento-label">Monthly base income</div>
+        <div class="bento-num" id="income-monthly-display" style="font-size:22px;">$0</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Fixed monthly expenses</div>
+        <div id="expense-list"></div>
+        <div class="grid2" style="margin-top:10px;">
+          <input id="expense-name" placeholder="Rent & utilities">
+          <input id="expense-amount" type="number" placeholder="950">
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="addExpense()">Add expense</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Savings goals</div>
+      <div id="savings-list"></div>
+      <div class="grid3" style="margin-top:10px;">
+        <input id="savings-name" placeholder="Emergency fund">
+        <input id="savings-target" type="number" placeholder="Target amount">
+        <input id="savings-current" type="number" placeholder="Current amount">
+      </div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="addSavingsGoal()">Add savings goal</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Log a bonus / extra income</div>
+      <div class="grid3" style="margin-bottom:10px;">
+        <input id="bonus-date" type="date">
+        <input id="bonus-amount" type="number" placeholder="Amount" oninput="renderBonusAllocation(parseFloat(this.value)||0)">
+        <input id="bonus-note" placeholder="Note (optional)">
+      </div>
+      <button class="btn btn-primary" onclick="addBonus()">Log bonus</button>
+      <div id="bonus-allocation" style="display:none; margin-top:14px; padding:14px; background:var(--accent-bg); border-radius:10px;">
+        <div style="font-size:12px; font-weight:600; color:var(--accent2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Suggested allocation (avalanche order)</div>
+        <div id="bonus-allocation-list"></div>
+      </div>
+      <div class="divider"></div>
+      <div id="bonus-list"><div class="empty-state">No bonuses logged yet.</div></div>
+    </div>
+  </div>
+
+  <!-- PLANNER -->
+  <div class="page" id="page-planner">
+    <div class="page-title">Payoff planner</div>
+    <div class="page-sub">Highest interest rate gets paid off first — the avalanche method.</div>
+
+    <div class="card">
+      <div class="card-title">Recommended payoff order</div>
+      <div id="planner-order"><div class="empty-state">Add credit cards to see your payoff order.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Monthly summary</div>
+      <div class="grid3">
+        <div class="bento"><div class="bento-label">Income</div><div class="bento-num" id="plan-income" style="font-size:22px;">$0</div></div>
+        <div class="bento"><div class="bento-label">Fixed expenses</div><div class="bento-num" id="plan-expenses" style="font-size:22px;">$0</div></div>
+        <div class="bento"><div class="bento-label">Debt payments</div><div class="bento-num" id="plan-debt" style="font-size:22px;">$0</div></div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13.5px; color:var(--text2);">Left over each month</span>
+        <span class="bento-num" id="plan-leftover" style="font-size:24px;">$0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Debt-free projection</div>
+      <div id="payoff-projection"><div class="empty-state">Add cards and loans to see your projection.</div></div>
+    </div>
+  </div>
+
+  <!-- AI SIMULATOR -->
+  <div class="page" id="page-simulator">
+    <div class="page-title">AI payoff simulator</div>
+    <div class="page-sub">Test different payment scenarios and see exactly how they change your timeline.</div>
+
+    <div class="card">
+      <div class="card-title">Adjust monthly payments</div>
+      <div class="page-sub" style="margin-bottom:14px;">Change what you'd pay each month and instantly see the new full payoff plan for every account.</div>
+      <div id="sim-payment-sliders"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" onclick="runFullSimulation()">Recalculate timeline</button>
+        <button class="btn" onclick="resetSimulation()">Reset to current plan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Simulated payoff timeline</div>
+      <div id="sim-full-result"><div class="empty-state">Adjust payments above and click recalculate.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">One-time extra payment</div>
+      <div class="page-sub" style="margin-bottom:14px;">See the impact of a single lump-sum payment toward one account.</div>
+      <div class="grid3" style="margin-bottom:12px;">
+        <div>
+          <label class="field-label">Apply to</label>
+          <select id="sim-card"></select>
+        </div>
+        <div>
+          <label class="field-label">Extra payment amount</label>
+          <input id="sim-amount" type="number" placeholder="1000">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-primary" style="width:100%;" onclick="runSimulation()">Simulate</button>
+        </div>
+      </div>
+      <div id="sim-result"></div>
+    </div>
+
+    <div class="card" style="min-height:320px; display:flex; flex-direction:column;">
+      <div class="card-title">Ask the AI</div>
+      <div class="page-sub" style="margin-bottom:14px;">Ask a question in plain English — like "what if I paid $900 to Capital One instead of $700?"</div>
+      <div id="sim-chat-messages" style="flex:1; overflow-y:auto; margin-bottom:14px; display:flex; flex-direction:column; max-height:280px;">
+        <div class="empty-state">Ask me about any payoff scenario.</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <input id="sim-chat-input" placeholder="What if I paid an extra $300 to Chase every month?" onkeydown="if(event.key==='Enter') sendSimChat()">
+        <button class="btn btn-primary" id="sim-chat-send-btn" onclick="sendSimChat()"><i class="ti ti-send"></i></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+    renderAll();
+  });
+});
+
+async function loadData(key, fallback) {
+  try { const r = await window.storage.get(key); return r ? JSON.parse(r.value) : fallback; }
+  catch(e) { return fallback; }
+}
+async function saveData(key, value) {
+  try { await window.storage.set(key, JSON.stringify(value)); } catch(e) { console.error(e); }
+}
+
+let cards = [];
+let loans = [];
+let expenses = [];
+let bonuses = [];
+let savingsGoals = [];
+let snapshots = [];
+let incomeSettings = { base: 1665.05, freq: 2 };
+
+async function initApp() {
+  cards = await loadData('clearpath-cards', null);
+  if (cards === null) {
+    cards = [
+      { id: 1, name: 'Capital One', balance: 4840, limit: 6000, apr: 29.99, payment: 700, recurring: 20, dueDate: 12, paymentLog: [] },
+      { id: 2, name: 'Bank of America', balance: 4466, limit: 5000, apr: 24.99, payment: 300, recurring: 184, dueDate: 18, paymentLog: [] },
+      { id: 3, name: 'Chase', balance: 5965, limit: 9800, apr: 26.99, payment: 250, recurring: 0, dueDate: 22, paymentLog: [] },
+      { id: 4, name: 'Amex', balance: 5355, limit: 0, apr: 24.99, payment: 400, recurring: 0, dueDate: 5, paymentLog: [] }
+    ];
+    saveData('clearpath-cards', cards);
+  }
+  loans = await loadData('clearpath-loans', null);
+  if (loans === null) {
+    loans = [{ id: 1, name: 'Car payment', balance: 18000, apr: 6.5, payment: 538, paymentLog: [] }];
+    saveData('clearpath-loans', loans);
+  }
+  expenses = await loadData('clearpath-expenses', null);
+  if (expenses === null) {
+    expenses = [{ id: 1, name: 'Rent & utilities', amount: 950 }];
+    saveData('clearpath-expenses', expenses);
+  }
+  bonuses = await loadData('clearpath-bonuses', []);
+  savingsGoals = await loadData('clearpath-savings', []);
+  snapshots = await loadData('clearpath-snapshots', []);
+  incomeSettings = await loadData('clearpath-income', { base: 1665.05, freq: 2 });
+  document.getElementById('income-base').value = incomeSettings.base;
+  document.getElementById('income-freq').value = incomeSettings.freq;
+  renderAll();
+}
+initApp();
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function renderAll() {
+  renderDashboard();
+  renderCards();
+  renderLoans();
+  renderExpenses();
+  renderBonuses();
+  renderSavingsGoals();
+  renderPlanner();
+  populateSimSelect();
+  renderSimSliders();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const totalCardDebt = cards.reduce((s, c) => s + c.balance, 0);
+  const totalLoanDebt = loans.reduce((s, l) => s + l.balance, 0);
+  const totalDebt = totalCardDebt + totalLoanDebt;
+  const monthlyPayments = cards.reduce((s, c) => s + c.payment, 0) + loans.reduce((s, l) => s + l.payment, 0);
+  const totalLimit = cards.reduce((s, c) => s + (c.limit || c.balance), 0);
+  const util = totalLimit > 0 ? Math.round((totalCardDebt / totalLimit) * 100) : 0;
+  const monthlyIncome = incomeSettings.base * incomeSettings.freq;
+
+  document.getElementById('stat-total-debt').textContent = fmt(totalDebt);
+  document.getElementById('stat-debt-count').textContent = (cards.length + loans.length) + ' accounts';
+  document.getElementById('stat-monthly').textContent = fmt(monthlyPayments);
+  document.getElementById('stat-util').textContent = util + '%';
+  document.getElementById('stat-income').textContent = fmt(monthlyIncome);
+
+  // Interest cost tracker
+  let totalMonthlyInterest = 0;
+  cards.forEach(c => { totalMonthlyInterest += c.balance * (c.apr/100/12); });
+  loans.forEach(l => { totalMonthlyInterest += l.balance * (l.apr/100/12); });
+  document.getElementById('stat-interest').textContent = fmt(totalMonthlyInterest);
+  document.getElementById('stat-interest-sub').textContent = 'That is ' + fmt(totalMonthlyInterest*12) + '/year';
+
+  // Debt-free countdown - find the longest payoff among all accounts
+  let maxMonths = 0;
+  cards.forEach(c => { maxMonths = Math.max(maxMonths, calcPayoffMonths(c.balance, c.apr, c.payment - (c.recurring||0))); });
+  loans.forEach(l => { maxMonths = Math.max(maxMonths, calcPayoffMonths(l.balance, l.apr, l.payment)); });
+  if (maxMonths > 0 && maxMonths < 999) {
+    const today = new Date();
+    const future = new Date(today.getFullYear(), today.getMonth() + maxMonths, today.getDate());
+    document.getElementById('stat-debtfree').textContent = future.toLocaleDateString('en-US', {month:'short', year:'numeric'});
+    document.getElementById('stat-debtfree-sub').textContent = maxMonths + ' months away';
+  } else if (maxMonths >= 999) {
+    document.getElementById('stat-debtfree').textContent = 'N/A';
+    document.getElementById('stat-debtfree-sub').textContent = 'Increase a payment amount';
+  } else {
+    document.getElementById('stat-debtfree').textContent = '--';
+    document.getElementById('stat-debtfree-sub').textContent = 'Add debt to calculate';
+  }
+
+  // Savings goals
+  const dsav = document.getElementById('dash-savings');
+  if (savingsGoals.length === 0) { dsav.innerHTML = '<div class="empty-state">No savings goals yet — add one in Income & Budget.</div>'; }
+  else {
+    dsav.innerHTML = savingsGoals.map(s => {
+      const pct = s.target > 0 ? Math.min(100, Math.round((s.current / s.target) * 100)) : 0;
+      return `<div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+          <span style="font-weight:600;">${s.name}</span>
+          <span style="color:var(--text3);">${fmt(s.current)} / ${fmt(s.target)} · ${pct}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:var(--blue);"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Trend
+  const dtrend = document.getElementById('dash-trend');
+  if (snapshots.length === 0) { dtrend.innerHTML = '<div class="empty-state">Save a monthly snapshot to start tracking your trend.</div>'; }
+  else {
+    const sorted = [...snapshots].sort((a,b) => new Date(a.date) - new Date(b.date));
+    const maxDebt = Math.max(...sorted.map(s => s.totalDebt));
+    dtrend.innerHTML = '<div style="display:flex; align-items:flex-end; gap:8px; height:100px; margin-bottom:8px;">' +
+      sorted.map(s => {
+        const h = maxDebt > 0 ? Math.max(4, Math.round((s.totalDebt / maxDebt) * 90)) : 4;
+        return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <div style="font-size:10px; color:var(--text3);">${fmt(s.totalDebt)}</div>
+          <div style="width:100%; height:${h}px; background:var(--accent); border-radius:4px 4px 0 0;"></div>
+          <div style="font-size:10px; color:var(--text3);">${s.date}</div>
+        </div>`;
+      }).join('') + '</div>';
+  }
+
+  const dc = document.getElementById('dash-cards');
+  if (cards.length === 0) { dc.innerHTML = '<div class="empty-state">No cards added yet.</div>'; }
+  else {
+    dc.innerHTML = cards.map(c => {
+      const lim = c.limit || c.balance || 1;
+      const pct = Math.min(100, Math.round((c.balance / lim) * 100));
+      const targetPct = c.limit > 0 ? 30 : 0;
+      const color = pct <= 30 ? 'var(--accent)' : pct <= 60 ? 'var(--amber)' : 'var(--red)';
+      return `<div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+          <span style="font-weight:600;">${c.name}</span>
+          <span style="color:var(--text3);">${fmt(c.balance)} ${c.limit > 0 ? '/ ' + fmt(c.limit) : '(no limit)'} · ${pct}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%; background:${color};"></div>
+          ${c.limit > 0 ? `<div class="progress-target" style="left:${targetPct}%;"></div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const dl = document.getElementById('dash-loans');
+  if (loans.length === 0) { dl.innerHTML = '<div class="empty-state">No loans added yet.</div>'; }
+  else {
+    dl.innerHTML = loans.map(l => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+      <div><div style="font-weight:600; font-size:13.5px;">${l.name}</div><div style="font-size:12px; color:var(--text3);">${l.apr}% APR</div></div>
+      <div style="text-align:right;"><div style="font-weight:600; font-size:13.5px;">${fmt(l.balance)}</div><div style="font-size:12px; color:var(--text3);">${fmt(l.payment)}/mo</div></div>
+    </div>`).join('');
+  }
+
+  const dp = document.getElementById('dash-plan');
+  const sorted = [...cards].sort((a,b) => b.apr - a.apr);
+  if (sorted.length === 0) { dp.innerHTML = '<div class="empty-state">Add cards to see your plan.</div>'; }
+  else {
+    dp.innerHTML = sorted.map((c, i) => `<div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0;">
+      <div style="display:flex; align-items:center;"><span class="priority-tag">${i+1}</span><span style="font-size:13px;">${c.name}</span></div>
+      <span style="font-size:13px; font-weight:600;">${fmt(c.payment)}/mo</span>
+    </div>`).join('');
+  }
+}
+
+// ===== CARDS =====
+function addCard() {
+  const name = document.getElementById('card-name').value.trim();
+  const balance = parseFloat(document.getElementById('card-balance').value) || 0;
+  const limit = parseFloat(document.getElementById('card-limit').value) || 0;
+  const apr = parseFloat(document.getElementById('card-apr').value) || 0;
+  const payment = parseFloat(document.getElementById('card-payment').value) || 0;
+  const recurring = parseFloat(document.getElementById('card-recurring').value) || 0;
+  const dueDate = parseInt(document.getElementById('card-duedate').value) || null;
+  if (!name) return;
+  cards.push({ id: Date.now(), name, balance, limit, apr, payment, recurring, dueDate, paymentLog: [] });
+  saveData('clearpath-cards', cards);
+  ['card-name','card-balance','card-limit','card-apr','card-payment','card-recurring','card-duedate'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
+}
+
+function renderCards() {
+  const list = document.getElementById('cards-list');
+  if (cards.length === 0) { list.innerHTML = '<div class="empty-state">No cards added yet.</div>'; return; }
+  list.innerHTML = cards.map(c => {
+    const lim = c.limit || c.balance || 1;
+    const pct = Math.min(100, Math.round((c.balance / lim) * 100));
+    const color = pct <= 30 ? 'var(--accent)' : pct <= 60 ? 'var(--amber)' : 'var(--red)';
+    const badge = pct <= 30 ? 'badge-green' : pct <= 60 ? 'badge-amber' : 'badge-red';
+    const target30 = Math.round(lim * 0.3);
+    const toGo = Math.max(0, c.balance - target30);
+    const payments = c.paymentLog || [];
+    return `<div class="debt-card">
+      <div class="debt-row">
+        <div>
+          <div class="debt-name">${c.name} <span class="badge ${badge}" style="margin-left:6px;">${pct}% utilized</span></div>
+          <div class="debt-meta">${c.apr}% APR · ${fmt(c.payment)}/mo scheduled${c.recurring > 0 ? ' · ' + fmt(c.recurring) + '/mo recurring charges' : ''}${c.dueDate ? ' · Due day ' + c.dueDate : ''}</div>
+        </div>
+        <div class="debt-actions"><button class="btn btn-sm" onclick="deleteCard(${c.id})"><i class="ti ti-trash"></i></button></div>
+      </div>
+      <div class="grid4" style="margin-bottom:10px;">
+        <div><label class="field-label">Balance</label><input type="number" value="${c.balance}" onchange="updateCard(${c.id},'balance',this.value)"></div>
+        <div><label class="field-label">Limit</label><input type="number" value="${c.limit}" onchange="updateCard(${c.id},'limit',this.value)"></div>
+        <div><label class="field-label">Scheduled payment</label><input type="number" value="${c.payment}" onchange="updateCard(${c.id},'payment',this.value)"></div>
+        <div><label class="field-label">Due day</label><input type="number" min="1" max="31" value="${c.dueDate||''}" onchange="updateCard(${c.id},'dueDate',this.value)"></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:${color};"></div>${c.limit > 0 ? '<div class="progress-target" style="left:30%;"></div>' : ''}</div>
+      ${c.limit > 0 && toGo > 0 ? `<div style="font-size:12px; color:var(--text3); margin-top:6px;">${fmt(toGo)} to reach 30% target (${fmt(target30)})</div>` : c.limit > 0 ? `<div style="font-size:12px; color:var(--accent2); margin-top:6px;">✓ At or below 30% target</div>` : ''}
+
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:10px;">Log a payment</div>
+      <div class="grid3" style="margin-bottom:8px;">
+        <input type="date" id="pay-date-${c.id}">
+        <input type="number" id="pay-amount-${c.id}" placeholder="Amount">
+        <input type="text" id="pay-note-${c.id}" placeholder="Note (optional)">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="logPayment(${c.id})">Log payment</button>
+
+      ${payments.length > 0 ? `<div style="margin-top:12px;">
+        <div style="font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">This month's payments</div>
+        ${payments.slice(0,5).map(p => `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+          <span>${p.date || 'No date'} ${p.note ? '· ' + p.note : ''}</span>
+          <div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:600; color:var(--accent2);">-${fmt(p.amount)}</span><button class="btn btn-sm" onclick="deletePayment(${c.id},${p.id})" style="padding:2px 6px;"><i class="ti ti-x" style="font-size:11px;"></i></button></div>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function logPayment(cardId) {
+  const c = cards.find(x => x.id === cardId);
+  if (!c) return;
+  const date = document.getElementById(`pay-date-${cardId}`).value;
+  const amount = parseFloat(document.getElementById(`pay-amount-${cardId}`).value) || 0;
+  const note = document.getElementById(`pay-note-${cardId}`).value.trim();
+  if (!amount) return;
+  if (!c.paymentLog) c.paymentLog = [];
+  c.paymentLog.unshift({ id: Date.now(), date, amount, note });
+  c.balance = Math.max(0, c.balance - amount);
+  saveData('clearpath-cards', cards);
+  renderAll();
+}
+
+function deletePayment(cardId, paymentId) {
+  const c = cards.find(x => x.id === cardId);
+  if (!c || !c.paymentLog) return;
+  const payment = c.paymentLog.find(p => p.id === paymentId);
+  if (payment) {
+    c.balance += payment.amount;
+    c.paymentLog = c.paymentLog.filter(p => p.id !== paymentId);
+    saveData('clearpath-cards', cards);
+    renderAll();
+  }
+}
+
+function updateCard(id, field, value) {
+  const c = cards.find(x => x.id === id);
+  if (!c) return;
+  c[field] = parseFloat(value) || 0;
+  saveData('clearpath-cards', cards);
+  renderAll();
+}
+function deleteCard(id) {
+  cards = cards.filter(c => c.id !== id);
+  saveData('clearpath-cards', cards);
+  renderAll();
+}
+
+// ===== LOANS =====
+function addLoan() {
+  const name = document.getElementById('loan-name').value.trim();
+  const balance = parseFloat(document.getElementById('loan-balance').value) || 0;
+  const apr = parseFloat(document.getElementById('loan-apr').value) || 0;
+  const payment = parseFloat(document.getElementById('loan-payment').value) || 0;
+  if (!name) return;
+  loans.push({ id: Date.now(), name, balance, apr, payment });
+  saveData('clearpath-loans', loans);
+  ['loan-name','loan-balance','loan-apr','loan-payment'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
+}
+
+function renderLoans() {
+  const list = document.getElementById('loans-list');
+  if (loans.length === 0) { list.innerHTML = '<div class="empty-state">No loans added yet.</div>'; return; }
+  list.innerHTML = loans.map(l => {
+    const payments = l.paymentLog || [];
+    return `<div class="debt-card">
+    <div class="debt-row">
+      <div><div class="debt-name">${l.name}</div><div class="debt-meta">${l.apr}% APR · ${fmt(l.payment)}/mo scheduled</div></div>
+      <div class="debt-actions"><button class="btn btn-sm" onclick="deleteLoan(${l.id})"><i class="ti ti-trash"></i></button></div>
+    </div>
+    <div class="grid2" style="margin-bottom:10px;">
+      <div><label class="field-label">Balance</label><input type="number" value="${l.balance}" onchange="updateLoan(${l.id},'balance',this.value)"></div>
+      <div><label class="field-label">Scheduled monthly payment</label><input type="number" value="${l.payment}" onchange="updateLoan(${l.id},'payment',this.value)"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:10px;">Log a payment</div>
+    <div class="grid3" style="margin-bottom:8px;">
+      <input type="date" id="lpay-date-${l.id}">
+      <input type="number" id="lpay-amount-${l.id}" placeholder="Amount">
+      <input type="text" id="lpay-note-${l.id}" placeholder="Note (optional)">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="logLoanPayment(${l.id})">Log payment</button>
+    ${payments.length > 0 ? `<div style="margin-top:12px;">
+      <div style="font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Recent payments</div>
+      ${payments.slice(0,5).map(p => `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span>${p.date || 'No date'} ${p.note ? '· ' + p.note : ''}</span>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:600; color:var(--accent2);">-${fmt(p.amount)}</span><button class="btn btn-sm" onclick="deleteLoanPayment(${l.id},${p.id})" style="padding:2px 6px;"><i class="ti ti-x" style="font-size:11px;"></i></button></div>
+      </div>`).join('')}
+    </div>` : ''}
+  </div>`;
+  }).join('');
+}
+
+function logLoanPayment(loanId) {
+  const l = loans.find(x => x.id === loanId);
+  if (!l) return;
+  const date = document.getElementById(`lpay-date-${loanId}`).value;
+  const amount = parseFloat(document.getElementById(`lpay-amount-${loanId}`).value) || 0;
+  const note = document.getElementById(`lpay-note-${loanId}`).value.trim();
+  if (!amount) return;
+  if (!l.paymentLog) l.paymentLog = [];
+  l.paymentLog.unshift({ id: Date.now(), date, amount, note });
+  l.balance = Math.max(0, l.balance - amount);
+  saveData('clearpath-loans', loans);
+  renderAll();
+}
+
+function deleteLoanPayment(loanId, paymentId) {
+  const l = loans.find(x => x.id === loanId);
+  if (!l || !l.paymentLog) return;
+  const payment = l.paymentLog.find(p => p.id === paymentId);
+  if (payment) {
+    l.balance += payment.amount;
+    l.paymentLog = l.paymentLog.filter(p => p.id !== paymentId);
+    saveData('clearpath-loans', loans);
+    renderAll();
+  }
+}
+
+function updateLoan(id, field, value) {
+  const l = loans.find(x => x.id === id);
+  if (!l) return;
+  l[field] = parseFloat(value) || 0;
+  saveData('clearpath-loans', loans);
+  renderAll();
+}
+function deleteLoan(id) {
+  loans = loans.filter(l => l.id !== id);
+  saveData('clearpath-loans', loans);
+  renderAll();
+}
+
+// ===== INCOME =====
+function saveIncomeSettings() {
+  incomeSettings.base = parseFloat(document.getElementById('income-base').value) || 0;
+  incomeSettings.freq = parseFloat(document.getElementById('income-freq').value) || 2;
+  saveData('clearpath-income', incomeSettings);
+  renderAll();
+}
+
+function addExpense() {
+  const name = document.getElementById('expense-name').value.trim();
+  const amount = parseFloat(document.getElementById('expense-amount').value) || 0;
+  if (!name) return;
+  expenses.push({ id: Date.now(), name, amount });
+  saveData('clearpath-expenses', expenses);
+  document.getElementById('expense-name').value = '';
+  document.getElementById('expense-amount').value = '';
+  renderAll();
+}
+
+function renderExpenses() {
+  const monthlyIncome = incomeSettings.base * incomeSettings.freq;
+  document.getElementById('income-monthly-display').textContent = fmt(monthlyIncome);
+
+  const list = document.getElementById('expense-list');
+  if (expenses.length === 0) { list.innerHTML = '<div class="empty-state">No expenses added yet.</div>'; return; }
+  list.innerHTML = expenses.map(e => `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border);">
+    <span style="font-size:13.5px;">${e.name}</span>
+    <div style="display:flex; align-items:center; gap:8px;"><span style="font-size:13.5px; font-weight:600;">${fmt(e.amount)}</span><button class="btn btn-sm" onclick="deleteExpense(${e.id})"><i class="ti ti-x"></i></button></div>
+  </div>`).join('');
+}
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  saveData('clearpath-expenses', expenses);
+  renderAll();
+}
+
+function addBonus() {
+  const date = document.getElementById('bonus-date').value;
+  const amount = parseFloat(document.getElementById('bonus-amount').value) || 0;
+  const note = document.getElementById('bonus-note').value.trim();
+  if (!amount) return;
+  bonuses.unshift({ id: Date.now(), date, amount, note });
+  saveData('clearpath-bonuses', bonuses);
+  document.getElementById('bonus-date').value = '';
+  document.getElementById('bonus-amount').value = '';
+  document.getElementById('bonus-note').value = '';
+  renderAll();
+}
+
+function renderBonuses() {
+  const list = document.getElementById('bonus-list');
+  if (bonuses.length === 0) { list.innerHTML = '<div class="empty-state">No bonuses logged yet.</div>'; return; }
+  list.innerHTML = bonuses.map(b => `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border);">
+    <div><span style="font-size:13.5px;">${b.note || 'Bonus'}</span><span style="font-size:12px; color:var(--text3); margin-left:8px;">${b.date || ''}</span></div>
+    <div style="display:flex; align-items:center; gap:8px;"><span style="font-size:13.5px; font-weight:600; color:var(--accent2);">+${fmt(b.amount)}</span><button class="btn btn-sm" onclick="deleteBonus(${b.id})"><i class="ti ti-x"></i></button></div>
+  </div>`).join('');
+}
+function deleteBonus(id) {
+  bonuses = bonuses.filter(b => b.id !== id);
+  saveData('clearpath-bonuses', bonuses);
+  renderAll();
+}
+
+// ===== PLANNER =====
+function renderPlanner() {
+  const sorted = [...cards].sort((a,b) => b.apr - a.apr);
+  const order = document.getElementById('planner-order');
+  if (sorted.length === 0) { order.innerHTML = '<div class="empty-state">Add credit cards to see your payoff order.</div>'; }
+  else {
+    order.innerHTML = sorted.map((c, i) => {
+      const lim = c.limit || c.balance || 1;
+      const pct = Math.min(100, Math.round((c.balance / lim) * 100));
+      return `<div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border);">
+        <div style="display:flex; align-items:center;">
+          <span class="priority-tag">${i+1}</span>
+          <div><div style="font-weight:600; font-size:14px;">${c.name}</div><div style="font-size:12px; color:var(--text3);">${c.apr}% APR · ${pct}% utilized</div></div>
+        </div>
+        <div style="text-align:right;"><div style="font-weight:600; font-size:14px;">${fmt(c.balance)}</div><div style="font-size:12px; color:var(--text3);">${fmt(c.payment)}/mo</div></div>
+      </div>`;
+    }).join('');
+  }
+
+  const monthlyIncome = incomeSettings.base * incomeSettings.freq;
+  const totalExpenses = expenses.reduce((s,e) => s + e.amount, 0);
+  const totalDebtPayments = cards.reduce((s,c) => s + c.payment, 0) + loans.reduce((s,l) => s + l.payment, 0);
+  const leftover = monthlyIncome - totalExpenses - totalDebtPayments;
+
+  document.getElementById('plan-income').textContent = fmt(monthlyIncome);
+  document.getElementById('plan-expenses').textContent = fmt(totalExpenses);
+  document.getElementById('plan-debt').textContent = fmt(totalDebtPayments);
+  const leftoverEl = document.getElementById('plan-leftover');
+  leftoverEl.textContent = fmt(leftover);
+  leftoverEl.style.color = leftover < 0 ? 'var(--red)' : 'var(--accent2)';
+
+  const proj = document.getElementById('payoff-projection');
+  if (cards.length === 0 && loans.length === 0) { proj.innerHTML = '<div class="empty-state">Add cards and loans to see your projection.</div>'; return; }
+
+  let rows = '';
+  [...cards].sort((a,b)=>b.apr-a.apr).forEach(c => {
+    const monthlyRate = c.apr / 100 / 12;
+    const netPayment = c.payment - c.recurring;
+    let months = 0;
+    if (netPayment > c.balance * monthlyRate && c.balance > 0) {
+      months = Math.ceil(-Math.log(1 - (c.balance * monthlyRate) / netPayment) / Math.log(1 + monthlyRate));
+    } else if (c.balance > 0) {
+      months = 99;
+    }
+    const monthsLabel = months >= 99 ? 'Payment too low' : months + ' months';
+    rows += `<tr><td>${c.name}</td><td>${c.apr}%</td><td>${fmt(c.balance)}</td><td>${monthsLabel}</td></tr>`;
+  });
+  loans.forEach(l => {
+    const monthlyRate = l.apr / 100 / 12;
+    let months = 0;
+    if (l.payment > l.balance * monthlyRate && l.balance > 0) {
+      months = Math.ceil(-Math.log(1 - (l.balance * monthlyRate) / l.payment) / Math.log(1 + monthlyRate));
+    } else if (l.balance > 0) { months = 99; }
+    const monthsLabel = months >= 99 ? 'Payment too low' : months + ' months';
+    rows += `<tr><td>${l.name}</td><td>${l.apr}%</td><td>${fmt(l.balance)}</td><td>${monthsLabel}</td></tr>`;
+  });
+
+  proj.innerHTML = `<table class="simple"><tr><th>Account</th><th>APR</th><th>Balance</th><th>Est. payoff time</th></tr>${rows}</table>
+  <div style="font-size:12px; color:var(--text3); margin-top:10px;">Estimates assume no new charges and consistent monthly payments at current amounts.</div>`;
+}
+
+// ===== PAYOFF MONTHS HELPER =====
+function calcPayoffMonths(balance, apr, netPayment) {
+  if (balance <= 0) return 0;
+  const monthlyRate = apr / 100 / 12;
+  if (netPayment <= balance * monthlyRate) return 999;
+  return Math.ceil(-Math.log(1 - (balance * monthlyRate) / netPayment) / Math.log(1 + monthlyRate));
+}
+
+// ===== SAVINGS GOALS =====
+function addSavingsGoal() {
+  const name = document.getElementById('savings-name').value.trim();
+  const target = parseFloat(document.getElementById('savings-target').value) || 0;
+  const current = parseFloat(document.getElementById('savings-current').value) || 0;
+  if (!name) return;
+  savingsGoals.push({ id: Date.now(), name, target, current });
+  saveData('clearpath-savings', savingsGoals);
+  ['savings-name','savings-target','savings-current'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
+}
+
+function renderSavingsGoals() {
+  const list = document.getElementById('savings-list');
+  if (savingsGoals.length === 0) { list.innerHTML = '<div class="empty-state">No savings goals yet.</div>'; return; }
+  list.innerHTML = savingsGoals.map(s => {
+    const pct = s.target > 0 ? Math.min(100, Math.round((s.current / s.target) * 100)) : 0;
+    return `<div style="padding:10px 0; border-bottom:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13.5px; font-weight:600;">${s.name}</span>
+        <button class="btn btn-sm" onclick="deleteSavingsGoal(${s.id})"><i class="ti ti-x"></i></button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="number" value="${s.current}" style="width:100px;" onchange="updateSavings(${s.id},'current',this.value)">
+        <span style="font-size:12px; color:var(--text3);">of ${fmt(s.target)} · ${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:var(--blue);"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function updateSavings(id, field, value) {
+  const s = savingsGoals.find(x => x.id === id);
+  if (!s) return;
+  s[field] = parseFloat(value) || 0;
+  saveData('clearpath-savings', savingsGoals);
+  renderAll();
+}
+function deleteSavingsGoal(id) {
+  savingsGoals = savingsGoals.filter(s => s.id !== id);
+  saveData('clearpath-savings', savingsGoals);
+  renderAll();
+}
+
+// ===== SNAPSHOT TREND =====
+function saveSnapshot() {
+  const totalDebt = cards.reduce((s,c) => s + c.balance, 0) + loans.reduce((s,l) => s + l.balance, 0);
+  const today = new Date();
+  const label = today.toLocaleDateString('en-US', {month:'short'});
+  snapshots = snapshots.filter(s => s.date !== label);
+  snapshots.push({ date: label, totalDebt, timestamp: today.getTime() });
+  if (snapshots.length > 12) snapshots.shift();
+  saveData('clearpath-snapshots', snapshots);
+  renderAll();
+}
+
+// ===== BONUS ALLOCATOR =====
+function renderBonusAllocation(amount) {
+  const box = document.getElementById('bonus-allocation');
+  const list = document.getElementById('bonus-allocation-list');
+  if (!amount || cards.length === 0) { box.style.display = 'none'; return; }
+  const sorted = [...cards].sort((a,b) => b.apr - a.apr);
+  let remaining = amount;
+  let html = '';
+  sorted.forEach(c => {
+    if (remaining <= 0) return;
+    const toThisCard = Math.min(remaining, c.balance);
+    if (toThisCard > 0) {
+      html += `<div style="display:flex; justify-content:space-between; padding:4px 0; font-size:13px;"><span>${c.name}</span><span style="font-weight:600;">${fmt(toThisCard)}</span></div>`;
+      remaining -= toThisCard;
+    }
+  });
+  if (remaining > 0) {
+    html += `<div style="display:flex; justify-content:space-between; padding:4px 0; font-size:13px; color:var(--text3);"><span>Left over (consider savings)</span><span style="font-weight:600;">${fmt(remaining)}</span></div>`;
+  }
+  list.innerHTML = html;
+  box.style.display = 'block';
+}
+
+// ===== SIMULATOR =====
+function populateSimSelect() {
+  const sel = document.getElementById('sim-card');
+  if (!sel) return;
+  const allAccounts = [...cards.map(c => ({...c, type:'card'})), ...loans.map(l => ({...l, type:'loan'}))];
+  sel.innerHTML = allAccounts.map(a => `<option value="${a.type}-${a.id}">${a.name}</option>`).join('');
+}
+
+function runSimulation() {
+  const sel = document.getElementById('sim-card').value;
+  const extra = parseFloat(document.getElementById('sim-amount').value) || 0;
+  if (!sel || !extra) return;
+  const [type, id] = sel.split('-');
+  const account = type === 'card' ? cards.find(c => c.id == id) : loans.find(l => l.id == id);
+  if (!account) return;
+
+  const netPayment = type === 'card' ? account.payment - (account.recurring||0) : account.payment;
+  const currentMonths = calcPayoffMonths(account.balance, account.apr, netPayment);
+  const newBalance = Math.max(0, account.balance - extra);
+  const newMonths = calcPayoffMonths(newBalance, account.apr, netPayment);
+  const monthsSaved = currentMonths - newMonths;
+  const interestSaved = (currentMonths - newMonths) > 0 ? Math.round(account.balance * (account.apr/100/12) * (monthsSaved * 0.5)) : 0;
+
+  document.getElementById('sim-result').innerHTML = `
+    <div style="background:var(--accent-bg); border-radius:10px; padding:16px 18px;">
+      <div style="font-size:14px; margin-bottom:10px;">Putting <strong>${fmt(extra)}</strong> toward <strong>${account.name}</strong> today:</div>
+      <div class="grid3">
+        <div><div style="font-size:11px; color:var(--text3); text-transform:uppercase;">Months saved</div><div style="font-size:22px; font-weight:700; color:var(--accent2);">${monthsSaved > 0 ? monthsSaved : 0}</div></div>
+        <div><div style="font-size:11px; color:var(--text3); text-transform:uppercase;">New payoff time</div><div style="font-size:22px; font-weight:700; color:var(--accent2);">${newMonths >= 999 ? 'N/A' : newMonths + ' mo'}</div></div>
+        <div><div style="font-size:11px; color:var(--text3); text-transform:uppercase;">Est. interest saved</div><div style="font-size:22px; font-weight:700; color:var(--accent2);">${fmt(interestSaved)}</div></div>
+      </div>
+    </div>`;
+}
+
+// ===== FULL PAYMENT SIMULATOR (recurring changes) =====
+let simPayments = {};
+
+function renderSimSliders() {
+  const box = document.getElementById('sim-payment-sliders');
+  if (!box) return;
+  const allAccounts = [...cards.map(c => ({...c, type:'card'})), ...loans.map(l => ({...l, type:'loan'}))];
+  if (allAccounts.length === 0) { box.innerHTML = '<div class="empty-state">Add cards or loans first.</div>'; return; }
+
+  allAccounts.forEach(a => {
+    const key = a.type + '-' + a.id;
+    if (!(key in simPayments)) simPayments[key] = a.payment;
+  });
+
+  box.innerHTML = allAccounts.map(a => {
+    const key = a.type + '-' + a.id;
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <span style="font-weight:600;">${a.name}</span>
+        <span style="color:var(--text3);">Current scheduled: ${fmt(a.payment)}/mo</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input type="number" id="sim-pay-${key}" value="${simPayments[key]}" style="width:130px;" oninput="simPayments['${key}']=parseFloat(this.value)||0">
+        <span style="font-size:12px; color:var(--text3);">per month</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function resetSimulation() {
+  simPayments = {};
+  renderSimSliders();
+  document.getElementById('sim-full-result').innerHTML = '<div class="empty-state">Adjust payments above and click recalculate.</div>';
+}
+
+function runFullSimulation() {
+  const allAccounts = [...cards.map(c => ({...c, type:'card'})), ...loans.map(l => ({...l, type:'loan'}))];
+  let rows = '';
+  let maxMonths = 0;
+  let totalCurrentPayment = 0;
+  let totalSimPayment = 0;
+
+  allAccounts.forEach(a => {
+    const key = a.type + '-' + a.id;
+    const newPayment = simPayments[key] !== undefined ? simPayments[key] : a.payment;
+    const netPayment = a.type === 'card' ? newPayment - (a.recurring||0) : newPayment;
+    const currentNet = a.type === 'card' ? a.payment - (a.recurring||0) : a.payment;
+
+    const currentMonths = calcPayoffMonths(a.balance, a.apr, currentNet);
+    const newMonths = calcPayoffMonths(a.balance, a.apr, netPayment);
+    maxMonths = Math.max(maxMonths, newMonths < 999 ? newMonths : 0);
+    totalCurrentPayment += a.payment;
+    totalSimPayment += newPayment;
+
+    const diff = currentMonths - newMonths;
+    const diffLabel = diff === 0 ? 'No change' : diff > 0 ? `${diff} months faster` : `${Math.abs(diff)} months slower`;
+    const diffColor = diff > 0 ? 'var(--accent2)' : diff < 0 ? 'var(--red)' : 'var(--text3)';
+
+    rows += `<tr>
+      <td>${a.name}</td>
+      <td>${fmt(a.payment)} → ${fmt(newPayment)}</td>
+      <td>${currentMonths >= 999 ? 'N/A' : currentMonths + ' mo'} → ${newMonths >= 999 ? 'N/A' : newMonths + ' mo'}</td>
+      <td style="color:${diffColor}; font-weight:600;">${diffLabel}</td>
+    </tr>`;
+  });
+
+  const paymentDiff = totalSimPayment - totalCurrentPayment;
+  const paymentDiffLabel = paymentDiff === 0 ? 'Same total' : paymentDiff > 0 ? `+${fmt(paymentDiff)}/mo more` : `${fmt(paymentDiff)}/mo less`;
+
+  document.getElementById('sim-full-result').innerHTML = `
+    <div style="margin-bottom:14px; padding:14px 16px; background:var(--accent-bg); border-radius:10px;">
+      <div style="font-size:13px; color:var(--accent2);">Total monthly debt payments: <strong>${fmt(totalSimPayment)}</strong> (${paymentDiffLabel})</div>
+    </div>
+    <table class="simple"><tr><th>Account</th><th>Payment change</th><th>Payoff time</th><th>Impact</th></tr>${rows}</table>`;
+}
+
+// ===== AI CHAT FOR SIMULATOR =====
+async function callClaude(userPrompt, systemPrompt) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 600,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userPrompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || "";
+}
+
+async function sendSimChat() {
+  const input = document.getElementById('sim-chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const messagesEl = document.getElementById('sim-chat-messages');
+  if (messagesEl.querySelector('.empty-state')) messagesEl.innerHTML = '';
+
+  messagesEl.innerHTML += `<div class="chat-msg" style="background:var(--accent); color:white; margin-left:auto; padding:10px 14px; border-radius:10px; margin-bottom:10px; font-size:13px; max-width:85%;">${msg}</div>`;
+  input.value = '';
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  const btn = document.getElementById('sim-chat-send-btn');
+  btn.disabled = true;
+  const thinkingId = 'sim-thinking-' + Date.now();
+  messagesEl.innerHTML += `<div id="${thinkingId}" style="background:var(--bg3); padding:10px 14px; border-radius:10px; margin-bottom:10px; font-size:13px; max-width:85%;">Thinking...</div>`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  const debtSummary = [
+    ...cards.map(c => `${c.name}: balance ${fmt(c.balance)}, APR ${c.apr}%, scheduled payment ${fmt(c.payment)}/mo, recurring charges ${fmt(c.recurring||0)}/mo`),
+    ...loans.map(l => `${l.name}: balance ${fmt(l.balance)}, APR ${l.apr}%, scheduled payment ${fmt(l.payment)}/mo`)
+  ].join('\n');
+
+  const systemPrompt = `You are a friendly, encouraging personal finance assistant helping someone pay off debt. Here is their current debt picture:\n\n${debtSummary}\n\nWhen they ask "what if" questions about changing payment amounts, do the math yourself using standard amortization (months = -ln(1 - balance*monthlyRate/payment) / ln(1+monthlyRate), where monthlyRate = APR/100/12). Give a clear, short, encouraging answer with the actual numbers — months saved, new payoff date, interest saved if relevant. Keep responses under 100 words. Be warm and motivating, not robotic.`;
+
+  try {
+    const text = await callClaude(msg, systemPrompt);
+    document.getElementById(thinkingId).textContent = text;
+  } catch(e) {
+    document.getElementById(thinkingId).textContent = "Something went wrong — try again.";
+  }
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  btn.disabled = false;
+}
+</script>
+
+</body>
+</html>
